@@ -1,0 +1,15 @@
+name: 'CI checks'
+description: 'Checks if the code builds, typechecks and passes unit tests'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Build
+      run: pnpm build
+      shell: bash
+    - name: Typecheck
+      run: pnpm typecheck
+      shell: bash
+    - name: Unit tests
+      run: pnpm test
+      shell: bash

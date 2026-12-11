@@ -1,0 +1,41 @@
+name: Playwright Tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  checks:
+    name: 'Build, typecheck and unit tests'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+      - uses: ./.github/actions/ci-setup
+      - uses: ./.github/actions/ci-checks
+
+  # One job per framework, so the suites run in parallel
+  playwright:
+    name: 'Playwright Tests (${{ matrix.framework }})'
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-jammy
+    strategy:
+      # Each suite runs to the end even if another one failed
+      fail-fast: false
+      matrix:
+        framework: [react, svelte, vue]
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v6
+      - uses: ./.github/actions/ci-setup
+      - name: Build
+        run: pnpm build
+      - name: Run ${{ matrix.framework }} tests
+        run: CI=true pnpm test:${{ matrix.framework }}
+        env:
+          HOME: /root
